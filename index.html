@@ -206,7 +206,7 @@
   <section class="screen" data-screen="lock"><div class="sheet"><p class="step">Lock it in</p><h2>$25 today locks these rates.</h2>
     <div class="summary"><div><span>Plan</span><b id="lockPlan">—</b></div><div><span>When</span><b id="lockDate">—</b></div><div><span>Deposit today</span><b id="lockDeposit">—</b></div></div>
     <p class="lede">$25 deposit today, in addition to the package price, locks these special rates. Balance is the full package price, due at lease start, December 1st.</p>
-    <p class="lede" id="lockDemoNote">Demo booking: no payment is taken here and no invoice, email, or text is sent yet. The $25 deposit is collected once the studio&apos;s payment link is wired — this screen is where that link will go.</p>
+    <p class="lede" id="lockDemoNote">Demo booking: no payment is taken here and no invoice, email, or text is sent yet. The Pay $25 deposit button only shows on a live booking, once it is saved.</p>
     <p class="error" id="lockError"></p>
     <div class="payline">
       <button class="primary" id="lockConfirm" type="button">Confirm demo booking <span aria-hidden="true">→</span></button>
@@ -215,7 +215,8 @@
 
   <section class="screen" data-screen="confirm"><div class="sheet"><svg class="check" viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="43"/><path d="m29 51 14 14 29-32"/></svg><p class="step">Booking received</p><h2>You are booked in.</h2><p class="lede" id="confirmLede">Demo booking confirmed. This booking is saved nowhere, emailed nowhere, and texted nowhere. Download the booking summary below — it is the only record, and it disappears when this tab reloads.</p><div class="ref" id="confirmRef">RS-0000</div>
     <div class="summary"><div><span>Plan</span><b id="confirmPlan">—</b></div><div><span>When</span><b id="confirmDate">—</b></div><div><span>Band</span><b id="confirmBand">—</b></div></div>
-    <div class="actions"><button class="primary" id="downloadSheet" type="button">Download booking summary</button><button class="secondary" id="bookAnother" type="button">Book another room</button></div>
+    <p class="lede" id="payDepositNote">Pay your $25 deposit to lock these rates. Balance, the full package price, is due at lease start, December 1st.</p>
+    <div class="actions"><a class="primary" id="payDeposit" href="https://square.link/u/Fnn4iTde" target="_blank" rel="noopener">Pay $25 deposit <span aria-hidden="true">→</span></a><button class="primary" id="downloadSheet" type="button">Download booking summary</button><button class="secondary" id="bookAnother" type="button">Book another room</button></div>
   </div></section>
 </main>
 <canvas id="confetti" width="0" height="0" aria-hidden="true"></canvas>
@@ -225,7 +226,7 @@ var CONFIG={
   STUDIO_EMAIL:'PASTE_STUDIO_EMAIL',
   STUDIO_PHONE:'PASTE_STUDIO_PHONE',
   STUDIO_ADDRESS:'PASTE_STUDIO_ADDRESS',
-  DEPOSIT_LINK:'PASTE_DEPOSIT_PAYMENT_LINK',
+  DEPOSIT_LINK:'https://square.link/u/Fnn4iTde',
   APPS_SCRIPT_URL:'https://script.google.com/macros/s/AKfycbxrK0F9qFv3IAtPBEFIHcJ_wZ2aRRbbK_CkTq2S8lO15D4pAmyUi2Di7NlsSXGlCMqq/exec',
   TIMEZONE:'America/New_York',
   LEASE_START:'2026-12-01'
@@ -629,10 +630,10 @@ var RATES={hourly:60,hourlyMin:2,hourlyMax:5,day:400,dayHours:10,dayMax:4,monthl
       var ln=document.getElementById('lockDemoNote');
       var lc=document.getElementById('lockConfirm');
       if(backendConfigured()){
-        if(ln)ln.textContent='When you confirm, your booking is saved to the studio\u2019s sheet and a confirmation email is on its way. The $25 deposit is collected once the studio\u2019s payment link is wired \u2014 this screen is where that link will go.';
+        if(ln)ln.textContent='When you confirm, your booking is saved to the studio\u2019s sheet and a confirmation email is on its way. After confirming, pay your $25 deposit with the button on the next screen to lock these rates.';
         if(lc)lc.innerHTML='Confirm booking <span aria-hidden="true">\u2192</span>';
       }else{
-        if(ln)ln.textContent='Demo booking: no payment is taken here and no invoice, email, or text is sent yet. The $25 deposit is collected once the studio\u2019s payment link is wired \u2014 this screen is where that link will go.';
+        if(ln)ln.textContent='Demo booking: no payment is taken here and no invoice, email, or text is sent yet. The Pay $25 deposit button only shows on a live booking, once it is saved.';
         if(lc)lc.innerHTML='Confirm demo booking <span aria-hidden="true">\u2192</span>';
       }
       errorFor('lock','');
@@ -644,6 +645,11 @@ var RATES={hourly:60,hourlyMin:2,hourlyMax:5,day:400,dayHours:10,dayMax:4,monthl
       text('confirmDate',whenSummary());
       text('confirmBand',state.bandName||state.fullName||'—');
       text('confirmLede',state.savedToSheet?'Booking confirmed. Your booking is saved to the studio\u2019s sheet and a confirmation email is on its way. Download the booking summary below for your records.':'Demo booking confirmed. This booking is saved nowhere, emailed nowhere, and texted nowhere. Download the booking summary below \u2014 it is the only record, and it disappears when this tab reloads.');
+      var pd=document.getElementById('payDeposit');
+      var pdn=document.getElementById('payDepositNote');
+      var pdShow=state.savedToSheet&&CONFIG.DEPOSIT_LINK&&CONFIG.DEPOSIT_LINK.indexOf('PASTE_')!==0;
+      if(pd){if(pdShow){pd.href=CONFIG.DEPOSIT_LINK;pd.style.display=''}else{pd.style.display='none'}}
+      if(pdn){pdn.style.display=pdShow?'':'none'}
       if(!state.confirmedShown){state.confirmedShown=true;confettiBurst()}
     }
   }

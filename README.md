@@ -57,7 +57,15 @@ The Apps Script file change needs a redeploy (Version 2) before the new
 email wording takes effect; the Sheet math needs no redeploy, it comes
 from the site payload. Square items to create: Deposit $25, Hourly
 2-5 hrs ($120 / $180 / $240 / $300), Day 1-4 ($400 / $800 / $1,200 /
-$1,600), Monthly 1/3/6 mo ($500 / $1,500 / $3,000).
+$1,600), Monthly 1/3/6 mo ($500 / $1,500 / $3,000). Items were created
+2026-11-27 in Square under Crank Nation Studios. Deposit payment link
+https://square.link/u/Fnn4iTde was created the same day and wired into
+the site: `CONFIG.DEPOSIT_LINK` holds it, the Confirmation screen has a
+"Pay $25 deposit" button that opens it in a new tab (href set from
+CONFIG, hidden while the link is still a PASTE_ placeholder), and the
+Apps Script customer email includes it. The Apps Script file change
+needs a redeploy (Version 2) before the new email wording and link take
+effect. Package payment links are NEXT, not yet created.
 
 ## Flow
 
@@ -82,10 +90,10 @@ next 14 days. All times America/New_York.
 ## Ending
 
 Package price + $25 deposit (additional). No card fields on the site. The Lock screen states
-the offer terms ($25 today, in addition to the package price, locks the rates; balance is the full package price, due Dec 1st) and, because
-this is Tier 0, plainly says no payment is taken here and no invoice, email,
-or text is sent yet — the $25 deposit is collected once the studio's payment
-link is wired. `CONFIG.DEPOSIT_LINK` is a `PASTE_` placeholder for that link.
+the offer terms ($25 today, in addition to the package price, locks the rates; balance is the full package price, due Dec 1st). After confirming, the Confirmation screen shows a "Pay $25 deposit" button that opens the Square payment link in a new tab, and the customer confirmation email (Apps Script) includes the same link. `CONFIG.DEPOSIT_LINK` is https://square.link/u/Fnn4iTde (created 2026-11-27, Square, Crank Nation Studios, DMV Rehearsal Deposit $25 only). When no backend is configured the site is a demo: it plainly says no
+payment is taken here and no invoice, email, or text is sent yet, and the
+Pay $25 deposit button is hidden, so a demo booking cannot take a real
+deposit. With the backend live, the button shows once the booking is saved.
 
 ## Backend — Tier 1 (Apps Script, LIVE since 2026-11-26)
 
@@ -235,7 +243,7 @@ the browser refuses to start.
   `faq.html`, and `llms.txt`. `CONFIG.STUDIO_PHONE`, `CONFIG.STUDIO_EMAIL`,
   `CONFIG.STUDIO_ADDRESS` are `PASTE_` placeholders.
 - No social profiles, no reviews, no `priceRange` — omitted, not invented.
-- Deposit payment link: `CONFIG.DEPOSIT_LINK` = `PASTE_DEPOSIT_PAYMENT_LINK`.
+- Deposit payment link: `CONFIG.DEPOSIT_LINK` = https://square.link/u/Fnn4iTde (created 2026-11-27 in Square, DMV Rehearsal Deposit $25 only, verified live). Package payment links are NEXT, not yet created, per Brian 2026-11-27.
 - Backend: Tier 1 Apps Script LIVE since 2026-11-26 (Web app Version 1,
   /exec URL in `CONFIG.APPS_SCRIPT_URL`, artifact v3 byte-identical).
   `CALENDAR_ID` still `PASTE_` — calendar events skipped
