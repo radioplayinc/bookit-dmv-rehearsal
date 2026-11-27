@@ -145,9 +145,12 @@ function notify_(d) {
   MailApp.sendEmail(CONFIG.STUDIO_EMAIL, subject, body);
 
   if (d.email && d.status === 'confirmed') {
+    var BALANCE_LINKS = {hourly: 'https://square.link/u/1tHF2ZO9', day: 'https://square.link/u/qlsRl7dM', monthly: 'https://square.link/u/Hn2Ori1A'};
+    var balanceLink = BALANCE_LINKS[d.plan] || '';
+    var balanceLine = balanceLink ? ' Pay your package balance here: ' + balanceLink + ' (pick your hours, days, or months on the Square page).' : '';
     MailApp.sendEmail(d.email,
       CONFIG.BUSINESS_NAME + ' · Booking ' + (d.ref || ''),
       'You are booked in.\n\n' + body +
-      '\n\nYour $25 deposit, paid in addition to the package price, locks these special rates. The balance, the full package price, is due at lease start, December 1st. Pay your $25 deposit here: https://square.link/u/Fnn4iTde\n\nThe studio confirms every booking personally.');
+      '\n\nYour $25 deposit, paid in addition to the package price, locks these special rates. The balance, the full package price, is due at lease start, December 1st. Pay your $25 deposit here: https://square.link/u/Fnn4iTde' + balanceLine + '\n\nThe studio confirms every booking personally.');
   }
 }

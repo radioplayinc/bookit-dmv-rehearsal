@@ -65,7 +65,17 @@ the site: `CONFIG.DEPOSIT_LINK` holds it, the Confirmation screen has a
 CONFIG, hidden while the link is still a PASTE_ placeholder), and the
 Apps Script customer email includes it. The Apps Script file change
 needs a redeploy (Version 2) before the new email wording and link take
-effect. Package payment links are NEXT, not yet created.
+effect. Package payment links were created 2026-11-27 in Square under Crank
+Nation Studios (one per item, not one per variation, because Square
+cannot pin a payment link to one variation; Brian chose the 3-link
+approach): Hourly https://square.link/u/1tHF2ZO9, Day Rate
+https://square.link/u/qlsRl7dM, Monthly Lease
+https://square.link/u/Hn2Ori1A. They are wired into the site in
+`CONFIG.PACKAGE_LINKS`, the Confirmation screen has a "Pay package
+balance" button that opens the link for the plan booked (shown only
+once a live booking is saved, like the deposit button), and the Apps
+Script customer email includes the balance link for the plan booked.
+That email change also needs the Version 2 redeploy.
 
 ## Flow
 
@@ -90,7 +100,7 @@ next 14 days. All times America/New_York.
 ## Ending
 
 Package price + $25 deposit (additional). No card fields on the site. The Lock screen states
-the offer terms ($25 today, in addition to the package price, locks the rates; balance is the full package price, due Dec 1st). After confirming, the Confirmation screen shows a "Pay $25 deposit" button that opens the Square payment link in a new tab, and the customer confirmation email (Apps Script) includes the same link. `CONFIG.DEPOSIT_LINK` is https://square.link/u/Fnn4iTde (created 2026-11-27, Square, Crank Nation Studios, DMV Rehearsal Deposit $25 only). When no backend is configured the site is a demo: it plainly says no
+the offer terms ($25 today, in addition to the package price, locks the rates; balance is the full package price, due Dec 1st). After confirming, the Confirmation screen shows a "Pay $25 deposit" button and a "Pay package balance" button, each opening its Square payment link in a new tab, and the customer confirmation email (Apps Script) includes the same links. The balance button uses the link for the plan the customer booked (Hourly, Day Rate, or Monthly Lease); the buyer picks their hours, days, or months on the Square page, because Square payment links cannot be pinned to one variation. `CONFIG.DEPOSIT_LINK` is https://square.link/u/Fnn4iTde (created 2026-11-27, Square, Crank Nation Studios, DMV Rehearsal Deposit $25 only). When no backend is configured the site is a demo: it plainly says no
 payment is taken here and no invoice, email, or text is sent yet, and the
 Pay $25 deposit button is hidden, so a demo booking cannot take a real
 deposit. With the backend live, the button shows once the booking is saved.
@@ -243,7 +253,8 @@ the browser refuses to start.
   `faq.html`, and `llms.txt`. `CONFIG.STUDIO_PHONE`, `CONFIG.STUDIO_EMAIL`,
   `CONFIG.STUDIO_ADDRESS` are `PASTE_` placeholders.
 - No social profiles, no reviews, no `priceRange` — omitted, not invented.
-- Deposit payment link: `CONFIG.DEPOSIT_LINK` = https://square.link/u/Fnn4iTde (created 2026-11-27 in Square, DMV Rehearsal Deposit $25 only, verified live). Package payment links are NEXT, not yet created, per Brian 2026-11-27.
+- Deposit payment link: `CONFIG.DEPOSIT_LINK` = https://square.link/u/Fnn4iTde (created 2026-11-27 in Square, DMV Rehearsal Deposit $25 only, verified live).
+- Package payment links: `CONFIG.PACKAGE_LINKS` = hourly https://square.link/u/1tHF2ZO9, day https://square.link/u/qlsRl7dM, monthly https://square.link/u/Hn2Ori1A (created 2026-11-27 in Square, one per item, verified live). Square cannot pin a payment link to one variation, so each link offers all of that item's variations and the buyer picks one at checkout; Brian chose this 3-link approach 2026-11-27.
 - Backend: Tier 1 Apps Script LIVE since 2026-11-26 (Web app Version 1,
   /exec URL in `CONFIG.APPS_SCRIPT_URL`, artifact v3 byte-identical).
   `CALENDAR_ID` still `PASTE_` — calendar events skipped

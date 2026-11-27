@@ -216,7 +216,8 @@
   <section class="screen" data-screen="confirm"><div class="sheet"><svg class="check" viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="43"/><path d="m29 51 14 14 29-32"/></svg><p class="step">Booking received</p><h2>You are booked in.</h2><p class="lede" id="confirmLede">Demo booking confirmed. This booking is saved nowhere, emailed nowhere, and texted nowhere. Download the booking summary below — it is the only record, and it disappears when this tab reloads.</p><div class="ref" id="confirmRef">RS-0000</div>
     <div class="summary"><div><span>Plan</span><b id="confirmPlan">—</b></div><div><span>When</span><b id="confirmDate">—</b></div><div><span>Band</span><b id="confirmBand">—</b></div></div>
     <p class="lede" id="payDepositNote">Pay your $25 deposit to lock these rates. Balance, the full package price, is due at lease start, December 1st.</p>
-    <div class="actions"><a class="primary" id="payDeposit" href="https://square.link/u/Fnn4iTde" target="_blank" rel="noopener">Pay $25 deposit <span aria-hidden="true">→</span></a><button class="primary" id="downloadSheet" type="button">Download booking summary</button><button class="secondary" id="bookAnother" type="button">Book another room</button></div>
+    <p class="lede" id="payBalanceNote">Pay your package balance, the full package price, due at lease start, December 1st. Pick your hours, days, or months on the Square page.</p>
+    <div class="actions"><a class="primary" id="payDeposit" href="https://square.link/u/Fnn4iTde" target="_blank" rel="noopener">Pay $25 deposit <span aria-hidden="true">→</span></a><a class="primary" id="payBalance" href="https://square.link/u/1tHF2ZO9" target="_blank" rel="noopener">Pay package balance <span aria-hidden="true">→</span></a><button class="primary" id="downloadSheet" type="button">Download booking summary</button><button class="secondary" id="bookAnother" type="button">Book another room</button></div>
   </div></section>
 </main>
 <canvas id="confetti" width="0" height="0" aria-hidden="true"></canvas>
@@ -227,6 +228,7 @@ var CONFIG={
   STUDIO_PHONE:'PASTE_STUDIO_PHONE',
   STUDIO_ADDRESS:'PASTE_STUDIO_ADDRESS',
   DEPOSIT_LINK:'https://square.link/u/Fnn4iTde',
+  PACKAGE_LINKS:{hourly:'https://square.link/u/1tHF2ZO9',day:'https://square.link/u/qlsRl7dM',monthly:'https://square.link/u/Hn2Ori1A'},
   APPS_SCRIPT_URL:'https://script.google.com/macros/s/AKfycbxrK0F9qFv3IAtPBEFIHcJ_wZ2aRRbbK_CkTq2S8lO15D4pAmyUi2Di7NlsSXGlCMqq/exec',
   TIMEZONE:'America/New_York',
   LEASE_START:'2026-12-01'
@@ -630,7 +632,7 @@ var RATES={hourly:60,hourlyMin:2,hourlyMax:5,day:400,dayHours:10,dayMax:4,monthl
       var ln=document.getElementById('lockDemoNote');
       var lc=document.getElementById('lockConfirm');
       if(backendConfigured()){
-        if(ln)ln.textContent='When you confirm, your booking is saved to the studio\u2019s sheet and a confirmation email is on its way. After confirming, pay your $25 deposit with the button on the next screen to lock these rates.';
+        if(ln)ln.textContent='When you confirm, your booking is saved to the studio\u2019s sheet and a confirmation email is on its way. After confirming, pay your $25 deposit and your package balance with the buttons on the next screen to lock these rates.';
         if(lc)lc.innerHTML='Confirm booking <span aria-hidden="true">\u2192</span>';
       }else{
         if(ln)ln.textContent='Demo booking: no payment is taken here and no invoice, email, or text is sent yet. The Pay $25 deposit button only shows on a live booking, once it is saved.';
@@ -648,6 +650,12 @@ var RATES={hourly:60,hourlyMin:2,hourlyMax:5,day:400,dayHours:10,dayMax:4,monthl
       var pd=document.getElementById('payDeposit');
       var pdn=document.getElementById('payDepositNote');
       var pdShow=state.savedToSheet&&CONFIG.DEPOSIT_LINK&&CONFIG.DEPOSIT_LINK.indexOf('PASTE_')!==0;
+      var pb=document.getElementById('payBalance');
+      var pbn=document.getElementById('payBalanceNote');
+      var pbLink=CONFIG.PACKAGE_LINKS&&CONFIG.PACKAGE_LINKS[state.plan];
+      var pbShow=state.savedToSheet&&pbLink&&pbLink.indexOf('PASTE_')!==0;
+      if(pb){if(pbShow){pb.href=pbLink;pb.style.display=''}else{pb.style.display='none'}}
+      if(pbn){pbn.style.display=pbShow?'':'none'}
       if(pd){if(pdShow){pd.href=CONFIG.DEPOSIT_LINK;pd.style.display=''}else{pd.style.display='none'}}
       if(pdn){pdn.style.display=pdShow?'':'none'}
       if(!state.confirmedShown){state.confirmedShown=true;confettiBurst()}
