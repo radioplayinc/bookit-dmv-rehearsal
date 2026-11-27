@@ -19,15 +19,45 @@ In the `RATES` block at the top of the script in `index.html`:
 
 | Plan | Rate | Included |
 |---|---|---|
-| Hourly | $60/hr, 2-hour minimum (max 10 hrs) | — |
+| Hourly | $60/hr, 2-hour minimum (max 5 hrs) | — |
 | Day rate | $400/day (max 4 sessions) | 10 hours per day |
 | Monthly | $500/month (1 / 3 / 6 months) | 50 hours per month |
 
-- $25 deposit today locks in these special rates.
-- Balance due at lease start, December 1st, 2026.
+- $25 deposit today, paid in addition to the package price, locks in these special rates.
+- Balance, the full package price, is due at lease start, December 1st, 2026.
+- Total due overall is package price + $25 deposit.
 - Savings shown on Day/Monthly vs hourly: Day saves $200 per day
   (10 hrs hourly = $600), Monthly saves $2,500 per month (50 hrs hourly =
   $3,000).
+
+## Change — 2026-11-27 (deposit is additional, hourly capped at 5 hrs)
+
+Brian confirmed for the Square setup: the $25 deposit is ADDITIONAL on top
+of the package price, not credited toward it, and hourly variations stop at
+5 hours (drop 6-10 hrs). Balance due Dec 1st is the FULL package price.
+This supersedes the math in the Nov 21 / Nov 26 QA tables below, which
+showed balance as package price minus $25.
+
+| Case | Package price | Deposit today (additional) | Balance Dec 1st | Total due overall |
+|---|---|---|---|---|
+| (1) Hourly 2 hrs | $120 | $25 | $120 | $145 |
+| (2) Hourly 3 hrs | $180 | $25 | $180 | $205 |
+| (3) Hourly 4 hrs | $240 | $25 | $240 | $265 |
+| (4) Hourly 5 hrs | $300 | $25 | $300 | $325 |
+| (5) Day 1 session | $400 | $25 | $400 | $425 |
+| (6) Monthly 1 month | $500 | $25 | $500 | $525 |
+| (7) Monthly 3 months | $1,500 | $25 | $1,500 | $1,525 |
+
+Site changes in this commit: `RATES.hourlyMax` 10 to 5, `computeEstimate`
+balance = package price, total = package price + deposit, estimate big
+number is now the total due overall, payload `total` sent to the Sheet is
+the total due overall, FAQ / JSON-LD / `llms.txt` deposit wording updated
+in all copies, and the Apps Script customer email line updated to match.
+The Apps Script file change needs a redeploy (Version 2) before the new
+email wording takes effect; the Sheet math needs no redeploy, it comes
+from the site payload. Square items to create: Deposit $25, Hourly
+2-5 hrs ($120 / $180 / $240 / $300), Day 1-4 ($400 / $800 / $1,200 /
+$1,600), Monthly 1/3/6 mo ($500 / $1,500 / $3,000).
 
 ## Flow
 
@@ -35,7 +65,7 @@ Loader gate (typographic wordmark — no logo supplied, none faked) →
 Contact (name, band name, email, phone — email regex validated) →
 Plan (Hourly / Day / Monthly) →
 Plan details:
-- Hourly: hours stepper 2–10 (default 2) + preferred date + start time
+- Hourly: hours stepper 2–5 (default 2) + preferred date + start time
   (10:00 AM–10:00 PM)
 - Day: day sessions stepper 1–4 + one preferred date per session
   (multi-select) + start time (9:00 AM–2:00 PM)
@@ -51,8 +81,8 @@ next 14 days. All times America/New_York.
 
 ## Ending
 
-Invoice base + $25 deposit. No card fields on the site. The Lock screen states
-the offer terms ($25 today locks the rates; balance due Dec 1st) and, because
+Package price + $25 deposit (additional). No card fields on the site. The Lock screen states
+the offer terms ($25 today, in addition to the package price, locks the rates; balance is the full package price, due Dec 1st) and, because
 this is Tier 0, plainly says no payment is taken here and no invoice, email,
 or text is sent yet — the $25 deposit is collected once the studio's payment
 link is wired. `CONFIG.DEPOSIT_LINK` is a `PASTE_` placeholder for that link.
@@ -153,7 +183,7 @@ blocked per confirm):
 on any screen, bad email rejected. `qa-confetti.js` verifies the celebration
 fires with motion on. `qa-png.js` verifies the PNG download.
 
-Math cases (all exact):
+Math cases (all exact under the pre-2026-11-27 math, deposit deducted from balance — SUPERSEDED by the 2026-11-27 change above, kept here as the historical QA record):
 
 | Case | Subtotal | Deposit today | Balance Dec 1st |
 |---|---|---|---|

@@ -148,6 +148,6 @@ function notify_(d) {
     MailApp.sendEmail(d.email,
       CONFIG.BUSINESS_NAME + ' · Booking ' + (d.ref || ''),
       'You are booked in.\n\n' + body +
-      '\n\nYour $25 deposit locks these special rates. The balance is due at lease start, December 1st. The studio confirms every booking personally.');
+      '\n\nYour $25 deposit, paid in addition to the package price, locks these special rates. The balance, the full package price, is due at lease start, December 1st. The studio confirms every booking personally.');
   }
 }
