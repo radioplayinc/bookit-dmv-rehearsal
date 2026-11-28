@@ -75,7 +75,7 @@ https://square.link/u/Hn2Ori1A. They are wired into the site in
 balance" button that opens the link for the plan booked (shown only
 once a live booking is saved, like the deposit button), and the Apps
 Script customer email includes the balance link for the plan booked.
-That email change also needs the Version 2 redeploy.
+That email change also needs the Version 2 redeploy. The customer email is now a full HTML email (Apps Script Version 3): Crank Nation logo at the top, "Your booking is confirmed", a summary table (ref, plan, band, dates, time, band size, gear, location), deposit / balance / total, red "Pay $25 deposit" and dark "Pay package balance" buttons, and the booking summary attached as a PDF built in Apps Script from the same booking data (logo, summary table, totals, pay links). The plain-text body is kept as the fallback. The PDF is built from a temporary Google Doc that is trashed after export; if the PDF build fails, the email still goes out without the attachment. The logo is assets/crank-nation-logo.jpg, hosted on this site so the email and the PDF can both use it.
 
 ## Flow
 
@@ -100,7 +100,7 @@ next 14 days. All times America/New_York.
 ## Ending
 
 Package price + $25 deposit (additional). No card fields on the site. The Lock screen states
-the offer terms ($25 today, in addition to the package price, locks the rates; balance is the full package price, due Dec 1st). After confirming, the Confirmation screen shows a "Pay $25 deposit" button and a "Pay package balance" button, each opening its Square payment link in a new tab, and the customer confirmation email (Apps Script) includes the same links. The balance button uses the link for the plan the customer booked (Hourly, Day Rate, or Monthly Lease); the buyer picks their hours, days, or months on the Square page, because Square payment links cannot be pinned to one variation. `CONFIG.DEPOSIT_LINK` is https://square.link/u/Fnn4iTde (created 2026-11-27, Square, Crank Nation Studios, DMV Rehearsal Deposit $25 only). When no backend is configured the site is a demo: it plainly says no
+the offer terms ($25 today, in addition to the package price, locks the rates; balance is the full package price, due Dec 1st). After confirming, the Confirmation screen shows a "Pay $25 deposit" button and a "Pay package balance" button, each opening its Square payment link in a new tab, and the customer confirmation email (Apps Script) is a full HTML email with the same links plus the booking summary attached as a PDF. The balance button uses the link for the plan the customer booked (Hourly, Day Rate, or Monthly Lease); the buyer picks their hours, days, or months on the Square page, because Square payment links cannot be pinned to one variation. `CONFIG.DEPOSIT_LINK` is https://square.link/u/Fnn4iTde (created 2026-11-27, Square, Crank Nation Studios, DMV Rehearsal Deposit $25 only). When no backend is configured the site is a demo: it plainly says no
 payment is taken here and no invoice, email, or text is sent yet, and the
 Pay $25 deposit button is hidden, so a demo booking cannot take a real
 deposit. With the backend live, the button shows once the booking is saved.

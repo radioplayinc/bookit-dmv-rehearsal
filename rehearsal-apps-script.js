@@ -14,13 +14,11 @@
  * 3. Fill CONFIG below if needed (STUDIO_EMAIL is already Basqi's;
  *    CALENDAR_ID stays PASTE_ until a booking calendar is chosen —
  *    calendar events are simply skipped until then).
- * 4. Deploy > New deployment > Web app > Execute as: Me >
- *    Who has access: Anyone > Deploy. Copy the /exec URL.
- * 5. Paste that URL into CONFIG.APPS_SCRIPT_URL in index.html
- *    (replacing 'PASTE_APPS_SCRIPT_URL'), then re-publish the site
- *    (artifact update / Pages deploy). Bookings start landing in the
- *    Sheet from that moment; until then the site keeps working as a
- *    local-only demo and says so on screen.
+ * 4. Deploy > Manage deployments > edit the existing Web app deployment >
+ *    Version: New version > Deploy. The /exec URL stays the same.
+ *    (First deploy: Deploy > New deployment > Web app > Execute as: Me >
+ *    Who has access: Anyone > Deploy. Copy the /exec URL into
+ *    CONFIG.APPS_SCRIPT_URL in index.html.)
  *
  * What it does:
  * - Appends one row per booking / lead to the "Bookings" tab.
@@ -29,13 +27,23 @@
  *   later status posts, never duplicates). Skipped when CALENDAR_ID
  *   is unfilled, and skipped for monthly leases (no start time).
  * - Emails the studio owner on every event and the customer on
- *   confirmed bookings.
+ *   confirmed bookings. The customer email is a full HTML email
+ *   (summary table, pay buttons, Crank Nation logo) with the booking
+ *   summary attached as a PDF. The plain-text body is kept as the
+ *   fallback for clients that do not render HTML.
  */
 var CONFIG = {
   STUDIO_EMAIL: 'billionairebriang@gmail.com',
   CALENDAR_ID: 'PASTE_CALENDAR_ID',
   BUSINESS_NAME: 'DMV Rehearsal Studio',
-  SHEET_NAME: 'Bookings'
+  SHEET_NAME: 'Bookings',
+  LOGO_URL: 'https://bookit-dmv-rehearsal.pages.dev/assets/crank-nation-logo.jpg',
+  DEPOSIT_LINK: 'https://square.link/u/Fnn4iTde',
+  PACKAGE_LINKS: {
+    hourly: 'https://square.link/u/1tHF2ZO9',
+    day: 'https://square.link/u/qlsRl7dM',
+    monthly: 'https://square.link/u/Hn2Ori1A'
+  }
 };
 
 var HEADERS = ['Timestamp', 'Ref', 'Status', 'Name', 'Band', 'Email', 'Phone',
@@ -123,6 +131,140 @@ function upsertCalendarEvent_(d) {
   });
 }
 
+function esc_(s) {
+  return String(s || '')
+    .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+}
+
+function planLabel_(d) {
+  if (d.plan === 'hourly') return 'Hourly · ' + (d.hours || '') + ' hrs';
+  if (d.plan === 'day') return 'Day rate · ' + (d.days || '') +
+    ((Number(d.days) === 1) ? ' day' : ' days') + ' (' + (d.hours || '') + ' hrs)';
+  if (d.plan === 'monthly') return 'Monthly · ' + (d.months || '') +
+    ((Number(d.months) === 1) ? ' month' : ' months') + ' (' + (d.hours || '') + ' hrs)';
+  return d.plan || '';
+}
+
+function customerHtml_(d, balanceLink) {
+  var rows = [
+    ['Booking ref', d.ref || ''],
+    ['Plan', planLabel_(d)],
+    ['Band', d.bandName || ''],
+    ['Booked by', d.fullName || ''],
+    ['Dates', d.dates || ''],
+    ['Start time', d.time || ''],
+    ['Band size', d.bandSize || ''],
+    ['Gear / storage', d.gear || ''],
+    ['Location', d.locationPref || '']
+  ];
+  var rowHtml = '';
+  for (var i = 0; i < rows.length; i++) {
+    if (!rows[i][1]) continue;
+    rowHtml += '<tr><td style="padding:10px 12px;color:#6E6660;font-size:14px;border-bottom:1px solid #E4DED6;">' +
+      esc_(rows[i][0]) + '</td><td style="padding:10px 12px;color:#171412;font-size:14px;font-weight:700;text-align:right;border-bottom:1px solid #E4DED6;">' +
+      esc_(rows[i][1]) + '</td></tr>';
+  }
+  var totals = '<p style="font-size:16px;color:#171412;margin:20px 0 4px;">Deposit today: <strong>' +
+    esc_(d.deposit || '') + '</strong></p>' +
+    '<p style="font-size:16px;color:#171412;margin:4px 0;">Balance due at lease start, December 1st: <strong>' +
+    esc_(d.balance || '') + '</strong></p>' +
+    '<p style="font-size:18px;color:#171412;margin:4px 0;">Total due overall: <strong>' +
+    esc_(d.total || '') + '</strong></p>';
+  if (d.saving && d.saving !== '$0' && d.saving !== '$0.00') {
+    totals += '<p style="font-size:14px;color:#E8442E;margin:4px 0;">You save ' +
+      esc_(d.saving) + ' vs hourly.</p>';
+  }
+  var balanceBtn = '';
+  if (balanceLink) {
+    balanceBtn = '<a href="' + balanceLink + '" style="display:inline-block;background:#171412;color:#ffffff;font-weight:800;font-size:15px;text-decoration:none;padding:14px 24px;border-radius:999px;margin:6px 6px 6px 0;">Pay package balance</a>';
+  }
+  return '<div style="background:#FAF7F2;font-family:Arial,Helvetica,sans-serif;color:#171412;padding:24px 0;">' +
+    '<div style="max-width:600px;margin:0 auto;background:#ffffff;border:1px solid #E4DED6;border-radius:12px;overflow:hidden;">' +
+    '<div style="background:#171412;padding:28px 24px 20px;text-align:center;">' +
+    '<img src="' + CONFIG.LOGO_URL + '" alt="Crank Nation Studios" width="220" style="display:block;margin:0 auto;max-width:220px;height:auto;background:#ffffff;border-radius:8px;padding:10px;" />' +
+    '<div style="width:66px;height:6px;background:#E8442E;margin:18px auto 0;border-radius:3px;"></div>' +
+    '<p style="color:#ffffff;font-size:12px;letter-spacing:3px;margin:14px 0 0;">DMV REHEARSAL STUDIO</p></div>' +
+    '<div style="padding:24px;">' +
+    '<h1 style="font-size:26px;line-height:1.2;margin:0 0 8px;">Your booking is confirmed</h1>' +
+    '<p style="font-size:15px;line-height:1.5;color:#171412;">Hi ' + esc_(d.bandName || d.fullName || 'there') + ',</p>' +
+    '<p style="font-size:15px;line-height:1.5;color:#171412;">Your booking with DMV Rehearsal Studio is confirmed. Here is your summary:</p>' +
+    '<table style="width:100%;border-collapse:collapse;border:1px solid #E4DED6;margin:16px 0;">' + rowHtml + '</table>' +
+    totals +
+    '<p style="font-size:14px;line-height:1.5;color:#6E6660;">Your $25 deposit, paid in addition to the package price, locks these special rates. The balance, the full package price, is due at lease start, December 1st.</p>' +
+    '<div style="margin:18px 0 6px;">' +
+    '<a href="' + CONFIG.DEPOSIT_LINK + '" style="display:inline-block;background:#E8442E;color:#ffffff;font-weight:800;font-size:15px;text-decoration:none;padding:14px 24px;border-radius:999px;margin:6px 6px 6px 0;">Pay $25 deposit</a>' +
+    balanceBtn + '</div>' +
+    '<p style="font-size:13px;line-height:1.5;color:#6E6660;">Paying your balance: pick your hours, days, or months on the Square page. Your booking summary is attached as a PDF.</p>' +
+    '<p style="font-size:15px;line-height:1.5;">Questions? Just reply to this email.</p>' +
+    '<p style="font-size:15px;line-height:1.5;margin-bottom:0;">&mdash; DMV Rehearsal Studio</p>' +
+    '<p style="font-size:13px;line-height:1.5;color:#6E6660;">Crank Nation Studios &middot; 4600 Powder Mill Rd, Beltsville, MD &middot; (301) 955-6914</p>' +
+    '</div></div></div>';
+}
+
+function summaryPdf_(d) {
+  var doc = DocumentApp.create('DMV Rehearsal Booking ' + (d.ref || ''));
+  var body = doc.getBody();
+  body.setMarginTop(54).setMarginBottom(54).setMarginLeft(54).setMarginRight(54);
+  try {
+    var logo = UrlFetchApp.fetch(CONFIG.LOGO_URL, { muteHttpExceptions: true }).getBlob();
+    var img = body.appendImage(logo);
+    img.setWidth(260);
+    var imgPara = body.getParagraphs()[body.getParagraphs().length - 1];
+    imgPara.setAlignment(DocumentApp.HorizontalAlignment.CENTER);
+  } catch (e) {
+    // Logo is decorative; a missing logo must not block the PDF.
+  }
+  var title = body.appendParagraph('DMV REHEARSAL STUDIO');
+  title.setHeading(DocumentApp.ParagraphHeading.TITLE);
+  title.setAlignment(DocumentApp.HorizontalAlignment.CENTER);
+  var sub = body.appendParagraph('BOOKING SUMMARY · ' + (d.ref || ''));
+  sub.setAlignment(DocumentApp.HorizontalAlignment.CENTER);
+  var rows = [
+    ['Booking ref', d.ref || ''],
+    ['Plan', planLabel_(d)],
+    ['Band', d.bandName || ''],
+    ['Booked by', d.fullName || ''],
+    ['Email', d.email || ''],
+    ['Phone', d.phone || ''],
+    ['Dates', d.dates || ''],
+    ['Start time', d.time || ''],
+    ['Band size', d.bandSize || ''],
+    ['Gear / storage', d.gear || ''],
+    ['Location', d.locationPref || '']
+  ];
+  var tableRows = [];
+  for (var i = 0; i < rows.length; i++) {
+    if (rows[i][1]) tableRows.push(rows[i]);
+  }
+  var table = body.appendTable(tableRows);
+  table.setBorderWidth(0);
+  var totals = body.appendParagraph(
+    'Deposit today: ' + (d.deposit || '') +
+    '\nBalance due at lease start, December 1st: ' + (d.balance || '') +
+    '\nTotal due overall: ' + (d.total || ''));
+  totals.setHeading(DocumentApp.ParagraphHeading.HEADING2);
+  if (d.saving && d.saving !== '$0' && d.saving !== '$0.00') {
+    body.appendParagraph('You save ' + d.saving + ' vs hourly.');
+  }
+  body.appendParagraph(
+    'Your $25 deposit, paid in addition to the package price, locks these special rates. ' +
+    'The balance, the full package price, is due at lease start, December 1st.\n' +
+    'Pay your $25 deposit here: ' + CONFIG.DEPOSIT_LINK);
+  var balanceLink = (CONFIG.PACKAGE_LINKS && CONFIG.PACKAGE_LINKS[d.plan]) || '';
+  if (balanceLink) {
+    body.appendParagraph('Pay your package balance here: ' + balanceLink +
+      ' (pick your hours, days, or months on the Square page).');
+  }
+  body.appendParagraph('The studio confirms every booking personally. ' +
+    'Crank Nation Studios · 4600 Powder Mill Rd, Beltsville, MD · (301) 955-6914');
+  doc.saveAndClose();
+  var pdf = DriveApp.getFileById(doc.getId()).getAs('application/pdf');
+  pdf.setName('DMV-Rehearsal-Booking-' + (d.ref || 'summary') + '.pdf');
+  DriveApp.getFileById(doc.getId()).setTrashed(true);
+  return pdf;
+}
+
 function notify_(d) {
   if (CONFIG.STUDIO_EMAIL.indexOf('PASTE_') === 0) return;
   var subject = CONFIG.BUSINESS_NAME + ' · ' + (d.status || 'booking') + ' · ' + (d.ref || '');
@@ -145,12 +287,22 @@ function notify_(d) {
   MailApp.sendEmail(CONFIG.STUDIO_EMAIL, subject, body);
 
   if (d.email && d.status === 'confirmed') {
-    var BALANCE_LINKS = {hourly: 'https://square.link/u/1tHF2ZO9', day: 'https://square.link/u/qlsRl7dM', monthly: 'https://square.link/u/Hn2Ori1A'};
-    var balanceLink = BALANCE_LINKS[d.plan] || '';
+    var balanceLink = (CONFIG.PACKAGE_LINKS && CONFIG.PACKAGE_LINKS[d.plan]) || '';
     var balanceLine = balanceLink ? ' Pay your package balance here: ' + balanceLink + ' (pick your hours, days, or months on the Square page).' : '';
+    var textBody = 'You are booked in.\n\n' + body +
+      '\n\nYour $25 deposit, paid in addition to the package price, locks these special rates. The balance, the full package price, is due at lease start, December 1st. Pay your $25 deposit here: ' + CONFIG.DEPOSIT_LINK + balanceLine +
+      '\n\nYour booking summary is attached as a PDF.\n\nThe studio confirms every booking personally.';
+    var pdf = null;
+    try {
+      pdf = summaryPdf_(d);
+    } catch (e) {
+      // A failed PDF must not block the confirmation email itself.
+      pdf = null;
+    }
+    var options = { htmlBody: customerHtml_(d, balanceLink) };
+    if (pdf) options.attachments = [pdf];
     MailApp.sendEmail(d.email,
       CONFIG.BUSINESS_NAME + ' · Booking ' + (d.ref || ''),
-      'You are booked in.\n\n' + body +
-      '\n\nYour $25 deposit, paid in addition to the package price, locks these special rates. The balance, the full package price, is due at lease start, December 1st. Pay your $25 deposit here: https://square.link/u/Fnn4iTde' + balanceLine + '\n\nThe studio confirms every booking personally.');
+      textBody, options);
   }
 }
