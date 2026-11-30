@@ -1,6 +1,14 @@
 /**
  * DMV Rehearsal Studio — Google Apps Script backend (Tier 1).
  *
+ * Version 6 — 2026-11-30. Based on Basqi's Nov 28 version (HTML customer
+ * email + booking-summary PDF + Crank Nation logo). Copy updates only:
+ * introductory-rates framing and plan-conditional balance-due wording
+ * (hourly/day: due when you book your session; monthly: due at lease
+ * start, December 1st). No logic, amounts, links, columns, or email
+ * structure changed. Re-paste + deploy a NEW VERSION for this to take
+ * effect; the /exec URL stays the same.
+ *
  * Sheet: "DMV Rehearsal Studio — Bookings"
  * https://docs.google.com/spreadsheets/d/1MW_NLDK6I6o305PkLO3Jp8_2FOJ3LMoVtrqckAG2_JI/edit
  * Tab: "Bookings" — 20 columns, do NOT reorder them:
@@ -146,6 +154,19 @@ function planLabel_(d) {
   return d.plan || '';
 }
 
+// Balance-due wording is plan-conditional (decided 2026-11-27):
+// hourly/day balances are due when the band books its session;
+// monthly balances are due at lease start, December 1st.
+function balanceDueLabel_(d) {
+  if (d.plan === 'monthly') return 'Balance due at lease start, December 1st';
+  return 'Balance due when you book your session';
+}
+
+function balanceDueSentence_(d) {
+  if (d.plan === 'monthly') return 'The balance, the full package price, is due at lease start, December 1st.';
+  return 'The balance, the full package price, is due when you book your session.';
+}
+
 function customerHtml_(d, balanceLink) {
   var rows = [
     ['Booking ref', d.ref || ''],
@@ -167,7 +188,7 @@ function customerHtml_(d, balanceLink) {
   }
   var totals = '<p style="font-size:16px;color:#171412;margin:20px 0 4px;">Deposit today: <strong>' +
     esc_(d.deposit || '') + '</strong></p>' +
-    '<p style="font-size:16px;color:#171412;margin:4px 0;">Balance due at lease start, December 1st: <strong>' +
+    '<p style="font-size:16px;color:#171412;margin:4px 0;">' + balanceDueLabel_(d) + ': <strong>' +
     esc_(d.balance || '') + '</strong></p>' +
     '<p style="font-size:18px;color:#171412;margin:4px 0;">Total due overall: <strong>' +
     esc_(d.total || '') + '</strong></p>';
@@ -178,6 +199,10 @@ function customerHtml_(d, balanceLink) {
   var balanceBtn = '';
   if (balanceLink) {
     balanceBtn = '<a href="' + balanceLink + '" style="display:inline-block;background:#171412;color:#ffffff;font-weight:800;font-size:15px;text-decoration:none;padding:14px 24px;border-radius:999px;margin:6px 6px 6px 0;">Pay package balance</a>';
+  }
+  var monthlyNote = '';
+  if (d.plan === 'monthly') {
+    monthlyNote = '<p style="font-size:14px;line-height:1.5;color:#171412;">Each later month is $500, due on the 1st — reuse this link.</p>';
   }
   return '<div style="background:#FAF7F2;font-family:Arial,Helvetica,sans-serif;color:#171412;padding:24px 0;">' +
     '<div style="max-width:600px;margin:0 auto;background:#ffffff;border:1px solid #E4DED6;border-radius:12px;overflow:hidden;">' +
@@ -191,10 +216,11 @@ function customerHtml_(d, balanceLink) {
     '<p style="font-size:15px;line-height:1.5;color:#171412;">Your booking with DMV Rehearsal Studio is confirmed. Here is your summary:</p>' +
     '<table style="width:100%;border-collapse:collapse;border:1px solid #E4DED6;margin:16px 0;">' + rowHtml + '</table>' +
     totals +
-    '<p style="font-size:14px;line-height:1.5;color:#6E6660;">Your $25 deposit, paid in addition to the package price, locks these special rates. The balance, the full package price, is due at lease start, December 1st.</p>' +
+    '<p style="font-size:14px;line-height:1.5;color:#6E6660;">Your $25 deposit, paid in addition to the package price, locks these introductory rates. Rates go up after the introductory period. ' + balanceDueSentence_(d) + '</p>' +
     '<div style="margin:18px 0 6px;">' +
     '<a href="' + CONFIG.DEPOSIT_LINK + '" style="display:inline-block;background:#E8442E;color:#ffffff;font-weight:800;font-size:15px;text-decoration:none;padding:14px 24px;border-radius:999px;margin:6px 6px 6px 0;">Pay $25 deposit</a>' +
     balanceBtn + '</div>' +
+    monthlyNote +
     '<p style="font-size:13px;line-height:1.5;color:#6E6660;">Paying your balance: pick your hours, days, or months on the Square page. Your booking summary is attached as a PDF.</p>' +
     '<p style="font-size:15px;line-height:1.5;">Questions? Just reply to this email.</p>' +
     '<p style="font-size:15px;line-height:1.5;margin-bottom:0;">&mdash; DMV Rehearsal Studio</p>' +
@@ -241,20 +267,24 @@ function summaryPdf_(d) {
   table.setBorderWidth(0);
   var totals = body.appendParagraph(
     'Deposit today: ' + (d.deposit || '') +
-    '\nBalance due at lease start, December 1st: ' + (d.balance || '') +
+    '\n' + balanceDueLabel_(d) + ': ' + (d.balance || '') +
     '\nTotal due overall: ' + (d.total || ''));
   totals.setHeading(DocumentApp.ParagraphHeading.HEADING2);
   if (d.saving && d.saving !== '$0' && d.saving !== '$0.00') {
     body.appendParagraph('You save ' + d.saving + ' vs hourly.');
   }
   body.appendParagraph(
-    'Your $25 deposit, paid in addition to the package price, locks these special rates. ' +
-    'The balance, the full package price, is due at lease start, December 1st.\n' +
+    'Your $25 deposit, paid in addition to the package price, locks these introductory rates. ' +
+    'Rates go up after the introductory period. ' +
+    balanceDueSentence_(d) + '\n' +
     'Pay your $25 deposit here: ' + CONFIG.DEPOSIT_LINK);
   var balanceLink = (CONFIG.PACKAGE_LINKS && CONFIG.PACKAGE_LINKS[d.plan]) || '';
   if (balanceLink) {
     body.appendParagraph('Pay your package balance here: ' + balanceLink +
       ' (pick your hours, days, or months on the Square page).');
+  }
+  if (d.plan === 'monthly') {
+    body.appendParagraph('Each later month is $500, due on the 1st — reuse this link.');
   }
   body.appendParagraph('The studio confirms every booking personally. ' +
     'Crank Nation Studios · 4600 Powder Mill Rd, Beltsville, MD · (301) 955-6914');
@@ -289,8 +319,9 @@ function notify_(d) {
   if (d.email && d.status === 'confirmed') {
     var balanceLink = (CONFIG.PACKAGE_LINKS && CONFIG.PACKAGE_LINKS[d.plan]) || '';
     var balanceLine = balanceLink ? ' Pay your package balance here: ' + balanceLink + ' (pick your hours, days, or months on the Square page).' : '';
+    var monthlyLine = (d.plan === 'monthly') ? ' Each later month is $500, due on the 1st — reuse this link.' : '';
     var textBody = 'You are booked in.\n\n' + body +
-      '\n\nYour $25 deposit, paid in addition to the package price, locks these special rates. The balance, the full package price, is due at lease start, December 1st. Pay your $25 deposit here: ' + CONFIG.DEPOSIT_LINK + balanceLine +
+      '\n\nYour $25 deposit, paid in addition to the package price, locks these introductory rates. Rates go up after the introductory period. ' + balanceDueSentence_(d) + ' Pay your $25 deposit here: ' + CONFIG.DEPOSIT_LINK + balanceLine + monthlyLine +
       '\n\nYour booking summary is attached as a PDF.\n\nThe studio confirms every booking personally.';
     var pdf = null;
     try {
