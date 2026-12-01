@@ -31,11 +31,14 @@
     .card p{margin:0;color:var(--muted)}
     .cta{display:inline-block;margin-top:28px;background:var(--brand);color:#fff;border:1.5px solid var(--ink);border-radius:999px;padding:14px 26px;font-weight:800;text-decoration:none;box-shadow:4px 4px 0 var(--shadow)}
     .foot{margin-top:44px;font:500 11px/1.6 IBM Plex Mono,monospace;color:var(--muted)}
+    .skip-link{position:fixed;top:-100px;left:1rem;z-index:999;background:var(--ink);color:#fff;font-weight:700;padding:.75rem 1rem;border-radius:0 0 8px 8px;text-decoration:none}
+    .skip-link:focus{top:0}
     a{color:var(--brand)}
   </style>
 </head>
 <body>
-<main class="wrap">
+<a class="skip-link" href="#main">Skip to main content</a>
+<main class="wrap" id="main">
   <p class="eyebrow">DMV Rehearsal Studio · Washington DC · Maryland · Virginia</p>
   <h1>Frequently asked questions</h1>
   <p>DMV Rehearsal Studio is a rehearsal studio for bands in the Washington DC, Maryland, and Virginia area. Book rehearsal time online in minutes: add your contact details, pick a plan, pick your hours or days, and see the full price before you confirm.</p>
@@ -57,7 +60,7 @@
   <div class="card"><h2>Is my booking saved?</h2><p>Yes. Your booking is saved to the studio's booking sheet and a confirmation email is sent to the address you give us. The downloadable booking summary is yours to keep for your records.</p></div>
 
   <a class="cta" href="/">Book rehearsal time →</a>
-  <p class="foot">DMV Rehearsal Studio · Rehearsal rooms for bands · Washington DC, Maryland, Virginia · Leases start December 1st, 2026</p>
+  <p class="foot">DMV Rehearsal Studio · Operated by Crank Nation Studios · 4600 Powder Mill Rd, Beltsville, MD · (301) 955-6914 · <a href="mailto:info@radioplayinc.com">info@radioplayinc.com</a> · Rehearsal rooms for bands · Washington DC, Maryland, Virginia · Leases start December 1st, 2026<br><a href="privacy.html">Privacy Policy</a> · <a href="terms.html">Terms of Service</a> · <a href="cookies.html">Cookie Policy</a> · <a href="accessibility.html">Accessibility Statement</a> · <a href="refunds.html">Refunds and Payments</a></p>
 </main>
 </body>
 </html>

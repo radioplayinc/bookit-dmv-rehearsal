@@ -13,11 +13,26 @@
 - Hourly: $60 per hour, 2-hour minimum
 - Day rate: $400 for 10 hours
 - Monthly: $500 per month for 50 hours
-- $25 deposit today locks in these special rates. Balance due at lease start, December 1st.
+- $25 deposit today is a separate lock-in fee that locks in these introductory rates. It is not applied to your booking. Rates go up after the introductory period.
+- Hourly and day balances are due when you book your session. Monthly: $25 deposit and first month $500 when you book ($525 to start for one month); each later month $500, due on the 1st.
+- Prices are shown before tax. Square applies tax at checkout.
 
 ## Leases
 
 - Leases start December 1st, 2026.
+
+## Legal pages
+
+- Privacy: https://bookit-dmv-rehearsal.pages.dev/privacy.html
+- Terms: https://bookit-dmv-rehearsal.pages.dev/terms.html
+- Cookies: https://bookit-dmv-rehearsal.pages.dev/cookies.html
+- Accessibility: https://bookit-dmv-rehearsal.pages.dev/accessibility.html
+- Refunds: https://bookit-dmv-rehearsal.pages.dev/refunds.html
+
+## Contact
+
+- Email: info@radioplayinc.com
+- Crank Nation Studios, 4600 Powder Mill Rd, Beltsville, MD, (301) 955-6914
 
 ## Service area
 

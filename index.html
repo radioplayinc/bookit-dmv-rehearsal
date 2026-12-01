@@ -33,6 +33,10 @@
     }
     *{box-sizing:border-box}html,body{width:100%;height:100%;overflow:hidden}body{margin:0;background:var(--paper);color:var(--ink);font-family:Manrope,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
     button,input,select,textarea{font:inherit;color:inherit}button{cursor:pointer}button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid var(--signal);outline-offset:3px}
+    .skip-link{position:fixed;top:-100px;left:1rem;z-index:999;background:var(--ink);color:#fff;font-weight:700;padding:.75rem 1rem;border-radius:0 0 8px 8px;text-decoration:none}
+    .skip-link:focus{top:0}
+    .legal-links{font:500 11px/1.8 IBM Plex Mono,monospace;color:var(--muted);text-align:center}
+    .legal-links a{color:var(--muted)}
     .app{height:100%;height:100dvh;overflow:hidden;isolation:isolate;position:relative}
     .app:before,.app:after{content:"";position:absolute;border:1px solid var(--line);border-radius:50%;pointer-events:none;z-index:-1}
     .app:before{width:44vw;height:44vw;min-width:280px;min-height:280px;left:-22vw;bottom:-32vw}.app:after{width:24vw;height:24vw;min-width:180px;min-height:180px;right:-12vw;top:-10vw}
@@ -103,6 +107,7 @@
   </style>
 </head>
 <body>
+<a class="skip-link" href="#load-title">Skip to main content</a>
 <noscript><p>DMV Rehearsal Studio — rehearsal rooms for bands in Washington DC, Maryland, and Virginia. Book in 4 steps: add your contact details, pick a plan, pick your hours or days, and see the full price before you confirm. $60 per hour with a 2-hour minimum. $400 day rate for 10 hours. $500 per month for 50 hours. A $25 deposit, paid online, is a separate lock-in fee that locks in these introductory rates. It is not applied to your booking. Rates go up after the introductory period. Monthly leases are $500 per month, paid online each month. Leases start December 1st, 2026. Bookings are saved to the studio's booking sheet and confirmed by email. See <a href="/faq.html">frequently asked questions</a>.</p></noscript>
 <main class="app" id="app">
   <nav class="chrome" aria-label="Step navigation">
@@ -118,10 +123,11 @@
       <h1 id="load-title">Your band. Your room. Booked in minutes.</h1>
       <p class="tiny">$60/HR · 2-HOUR MIN · $400 DAY (10 HRS) · $500/MO (50 HRS)<br>$25 DEPOSIT LOCKS THESE INTRODUCTORY RATES · LEASES START DEC 1ST</p>
       <button class="primary enter" id="enterBtn" type="button">Enter <span aria-hidden="true">→</span></button>
+      <p class="legal-links"><a href="/privacy.html">Privacy Policy</a> · <a href="/terms.html">Terms of Service</a> · <a href="/cookies.html">Cookie Policy</a> · <a href="/accessibility.html">Accessibility Statement</a> · <a href="/refunds.html">Refunds and Payments</a> · <a href="/faq.html">FAQ</a><br>Questions? <a href="mailto:info@radioplayinc.com">info@radioplayinc.com</a> · (301) 955-6914</p>
     </div>
   </section>
 
-  <section class="screen" data-screen="contact"><div class="sheet"><p class="step">Contact 01</p><h2>Who is booking the room?</h2><p class="lede" id="contactLede">Your estimate and booking summary go here. In this demo nothing is emailed or texted.</p><div class="fields">
+  <section class="screen" data-screen="contact"><div class="sheet"><p class="step">Contact 01</p><h2>Who is booking the room?</h2><p class="lede" id="contactLede">Your estimate and booking summary go here. We will confirm your booking by email.</p><div class="fields">
     <div class="row"><div class="field"><label for="fullName">Your name</label><input id="fullName" autocomplete="name" placeholder="Your name"></div><div class="field"><label for="bandName">Band name</label><input id="bandName" placeholder="Your band"></div></div>
     <div class="row"><div class="field"><label for="email">Email</label><input id="email" type="email" autocomplete="email" placeholder="you@email.com"></div><div class="field"><label for="phone">Mobile</label><input id="phone" type="tel" autocomplete="tel" placeholder="(555) 000-0000"></div></div>
   </div><p class="error" id="contactError"></p><button class="primary" id="contactContinue" type="button">Pick a plan <span aria-hidden="true">→</span></button></div></section>
@@ -206,14 +212,14 @@
   <section class="screen" data-screen="lock"><div class="sheet"><p class="step">Lock it in</p><h2>$25 today locks these rates.</h2>
     <div class="summary"><div><span>Plan</span><b id="lockPlan">—</b></div><div><span>When</span><b id="lockDate">—</b></div><div><span>Deposit today</span><b id="lockDeposit">—</b></div></div>
     <p class="lede" id="lockLede">$25 deposit today is a separate lock-in fee that locks your introductory rates. It is not applied to your booking. Balance is due when you book your session.</p>
-    <p class="lede" id="lockDemoNote">Demo booking: no payment is taken here and no invoice, email, or text is sent yet. The Pay $25 deposit button only shows on a live booking, once it is saved.</p>
+    <p class="lede" id="lockDemoNote">When you confirm, your booking is saved to the studio’s sheet and a confirmation email is on its way. After confirming, pay your $25 deposit and your package balance with the buttons on the next screen to lock your introductory rates.</p>
     <p class="error" id="lockError"></p>
     <div class="payline">
       <button class="primary" id="lockConfirm" type="button">Confirm demo booking <span aria-hidden="true">→</span></button>
     </div>
   </div></section>
 
-  <section class="screen" data-screen="confirm"><div class="sheet"><svg class="check" viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="43"/><path d="m29 51 14 14 29-32"/></svg><p class="step">Booking received</p><h2>You are booked in.</h2><p class="lede" id="confirmLede">Demo booking confirmed. This booking is saved nowhere, emailed nowhere, and texted nowhere. Download the booking summary below — it is the only record, and it disappears when this tab reloads.</p><div class="ref" id="confirmRef">RS-0000</div>
+  <section class="screen" data-screen="confirm"><div class="sheet"><svg class="check" viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="43"/><path d="m29 51 14 14 29-32"/></svg><p class="step">Booking received</p><h2>You are booked in.</h2><p class="lede" id="confirmLede">Booking confirmed. Your booking is saved to the studio’s sheet and a confirmation email is on its way. Download the booking summary below for your records.</p><div class="ref" id="confirmRef">RS-0000</div>
     <div class="summary"><div><span>Plan</span><b id="confirmPlan">—</b></div><div><span>When</span><b id="confirmDate">—</b></div><div><span>Band</span><b id="confirmBand">—</b></div></div>
     <p class="lede" id="payDepositNote">Pay your $25 deposit to lock your introductory rates. Balance, the full package price, is due when you book your session.</p>
     <p class="lede" id="payBalanceNote">Pay your package balance, the full package price, due when you book your session. Pick your hours on the Square page.</p>
@@ -224,9 +230,9 @@
 <script>
 var CONFIG={
   BUSINESS_NAME:'DMV Rehearsal Studio',
-  STUDIO_EMAIL:'PASTE_STUDIO_EMAIL',
-  STUDIO_PHONE:'PASTE_STUDIO_PHONE',
-  STUDIO_ADDRESS:'PASTE_STUDIO_ADDRESS',
+  STUDIO_EMAIL:'info@radioplayinc.com',
+  STUDIO_PHONE:'(301) 955-6914',
+  STUDIO_ADDRESS:'4600 Powder Mill Rd, Beltsville, MD',
   DEPOSIT_LINK:'https://square.link/u/Fnn4iTde',
   PACKAGE_LINKS:{hourly:'https://square.link/u/1tHF2ZO9',day:'https://square.link/u/qlsRl7dM',monthly:'https://square.link/u/Hn2Ori1A'},
   APPS_SCRIPT_URL:'https://script.google.com/macros/s/AKfycbxrK0F9qFv3IAtPBEFIHcJ_wZ2aRRbbK_CkTq2S8lO15D4pAmyUi2Di7NlsSXGlCMqq/exec',
